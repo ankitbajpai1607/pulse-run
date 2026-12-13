@@ -1,0 +1,19 @@
+{
+  "name": "pulse-run",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A one-tap lane runner whose AI director learns your weak spots and builds the track around them.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

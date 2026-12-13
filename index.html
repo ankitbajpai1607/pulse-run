@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Pulse Run — a runner whose AI director learns your weak spots</title>
+    <meta
+      name="description"
+      content="A one-tap lane runner. An AI director learns which obstacle patterns you crash on and builds the track around them. Runs fully in your browser."
+    />
+    <meta name="theme-color" content="#07060f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 4 L27 26 L16 20 L5 26 Z' fill='%2322d3ee'/></svg>" />
+  </head>
+  <body>
+    <header class="top">
+      <h1><span class="mark" aria-hidden="true"></span>Pulse Run</h1>
+      <p class="tag">Tap left or right to switch lanes. An AI director watches where you crash and builds the track around your weak spots.</p>
+    </header>
+
+    <main class="layout">
+      <section class="stage" aria-label="Game">
+        <canvas id="game" aria-label="Pulse Run game. Tap the left or right half, or press the arrow keys, to switch lanes."></canvas>
+        <p class="hint"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> · tap left / right half on touch</p>
+      </section>
+
+      <aside class="director" aria-label="What the AI director is thinking">
+        <div class="dhead">
+          <h2>The Director</h2>
+          <span class="live" id="live">idle</span>
+        </div>
+        <p class="sub">Its belief about how likely you are to crash on each pattern. It picks the pattern closest to the challenge target.</p>
+
+        <div class="target">
+          <span>Challenge target</span>
+          <div class="tbar"><div class="tfill" id="target-fill"></div></div>
+          <b id="target-val">8%</b>
+        </div>
+
+        <ul class="arms" id="arms"></ul>
+
+        <div class="cards">
+          <div class="card">
+            <h3>Your weak spot</h3>
+            <p class="big" id="weak">—</p>
+          </div>
+          <div class="card">
+            <h3>Best run</h3>
+            <p class="big" id="best">0</p>
+          </div>
+        </div>
+
+        <div class="log-wrap">
+          <h3>Decision log</h3>
+          <ol class="log" id="log"></ol>
+        </div>
+
+        <button class="ghost" id="reset">Reset the director</button>
+      </aside>
+    </main>
+
+    <section class="how">
+      <h2>How the AI works</h2>
+      <ol>
+        <li><b>Patterns.</b> The track is built from six obstacle patterns: Gate, Scatter, Zigzag, Sweep, Leap and Tunnel. Each has its own colour, here and on the track.</li>
+        <li><b>Belief.</b> For each pattern the director keeps a Beta distribution over "the chance you crash on it". It starts from a designer's guess (Gate is easy, Leap is hard) and every pass or crash updates it. The bar is the mean; the whisker is ±1 standard deviation, so you can see how sure it is.</li>
+        <li><b>Choice.</b> Before each pattern it draws one random sample from every belief (Thompson sampling) and picks the pattern whose sample is closest to the challenge target. Patterns it is unsure about get tried; patterns it knows are used to hit the target.</li>
+        <li><b>Target.</b> The target starts at 8% and climbs to 38% over a run. Early on you get warm-up patterns; later the director leans on the ones you find hard.</li>
+        <li><b>Fairness.</b> Every gap between rows is checked against human reaction time plus 0.26 s per lane switch. The director can choose hard patterns, but it cannot build an impossible one. Unit tests prove this for every pattern.</li>
+        <li><b>Change.</b> Old results fade by 4% per update, so when you master a pattern, the director notices and moves on.</li>
+        <li><b>Privacy.</b> Everything runs in your browser. The director's memory sits in localStorage; "Reset the director" wipes it.</li>
+      </ol>
+    </section>
+
+    <footer class="foot">
+      Built by <a href="https://github.com/ankitbajpai1607" target="_blank" rel="noopener">Ankit Bajpai</a> · TypeScript + Canvas · no server, no tracking
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
